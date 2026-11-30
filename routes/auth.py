@@ -56,16 +56,14 @@ def register(
             detail="Email уже занят"
         )
 
-    try:
-        send_welcome_email.delay(user.email)
-    except Exception:
-        pass
+    task = send_welcome_email.delay(user.email)
 
     return {
-        "id": user.id,
-        "email": user.email,
-        "role": user.role
-    }
+    "id": user.id,
+    "email": user.email,
+    "role": user.role,
+    "task_id": task.id
+}
 
 
 @router.post("/login")
