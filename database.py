@@ -1,16 +1,40 @@
+
 import os
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-engine = create_engine(os.getenv("DATABASE_URL", "postgresql://postgres:123@localhost:5433/appdb"))
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql://postgres:123@localhost:5433/appdb"
+)
+
+connect_args = (
+    {"check_same_thread": False}
+    if DATABASE_URL.startswith("sqlite")
+    else {}
+)
+
+engine = create_engine(
+    DATABASE_URL,
+    connect_args=connect_args
+)
+
+SessionLocal = sessionmaker(
+    bind=engine,
+    autoflush=False,
+    autocommit=False
+)
+
 
 class Base(DeclarativeBase):
     pass
 
-SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 def get_session():
     session = SessionLocal()
-    yield session
-    session.close()
-    
+
+    try:
+        yield session
+    finally:
+        session.close()
