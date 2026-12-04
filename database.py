@@ -1,4 +1,3 @@
-
 import os
 
 from sqlalchemy import create_engine
@@ -6,7 +5,7 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql://postgres:123@localhost:5433/appdb"
+    "postgresql+psycopg://postgres:123@localhost:5433/appdb"
 )
 
 connect_args = (
